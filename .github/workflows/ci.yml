@@ -41,7 +41,8 @@ jobs:
       - name: Проверка публичного образа и API без авторизации
         run: |
           docker run -d --name meet -p 8080:8080 ghcr.io/morinavlada-cell/meet_api:latest
-          curl --retry 8 --retry-connrefused --retry-delay 2 -fsS -H 'Content-Type: application/json' -d '{"title":"Demo","slots":["2027-01-10T12:00","2027-01-10T13:00"]}' http://localhost:8080/polls | jq -e '.id and (.counts == [0,0])'
+          trap 'docker logs meet' EXIT
+          curl --retry 8 --retry-all-errors --retry-delay 2 -fsS -H 'Content-Type: application/json' -d '{"title":"Demo","slots":["2027-01-10T12:00","2027-01-10T13:00"]}' http://localhost:8080/polls | jq -e '.id and (.counts == [0,0])'
   pages:
     needs: test
     if: github.event_name == 'push'
